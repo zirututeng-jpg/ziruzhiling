@@ -1,0 +1,1687 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>阿里国际站命令词生成器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23256f43'/%3E%3Cpath d='M18 35h28M18 24h28M18 46h18' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f7f2;
+      --bg-2: #fffdf7;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-strong: #ffffff;
+      --ink: #1d2b20;
+      --muted: #657260;
+      --soft: #e8eee4;
+      --line: #d7e0d2;
+      --accent: #256f43;
+      --accent-dark: #184f30;
+      --accent-soft: #e1f1e5;
+      --amber: #a97421;
+      --red: #b84040;
+      --shadow: 0 22px 80px rgba(35, 71, 44, 0.12);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(233, 252, 211, 0.88), transparent 30%),
+        radial-gradient(circle at 90% 4%, rgba(225, 245, 231, 0.72), transparent 28%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 62%, #f9fbf5 100%);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 15px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      border-color: #b8cbb0;
+      background: #f7fbf3;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      border-color: var(--accent-dark);
+      background: var(--accent-dark);
+    }
+
+    button.ghost {
+      background: transparent;
+    }
+
+    button.danger {
+      border-color: #e8c2c2;
+      color: var(--red);
+      background: #fff7f6;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink);
+      outline: none;
+      padding: 12px 13px;
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #83917e;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #84aa7a;
+      box-shadow: 0 0 0 4px rgba(37, 111, 67, 0.12);
+    }
+
+    label {
+      display: block;
+      margin: 0 0 8px;
+      color: #455442;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      display: block;
+      margin-bottom: 18px;
+    }
+
+    .hero-main,
+    .api-card,
+    .panel,
+    .output-card {
+      border: 1px solid rgba(215, 224, 210, 0.9);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .hero-main {
+      min-height: 260px;
+      padding: 30px;
+      display: grid;
+      align-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: 28px;
+      bottom: 24px;
+      width: min(42%, 420px);
+      aspect-ratio: 1.5;
+      border-radius: 28px;
+      background:
+        linear-gradient(135deg, rgba(37, 111, 67, 0.14), rgba(255, 255, 255, 0.1)),
+        repeating-linear-gradient(135deg, rgba(37, 111, 67, 0.16) 0 1px, transparent 1px 12px);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+    }
+
+    .label-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      border: 1px solid #bdd3b8;
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .hero h1 {
+      margin: 16px 0 12px;
+      max-width: 800px;
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .api-card {
+      padding: 18px;
+      width: min(560px, calc(100vw - 28px));
+      max-height: calc(100vh - 52px);
+      overflow: auto;
+    }
+
+    .api-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .api-top h2,
+    .panel h2,
+    .output-card h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .api-top p,
+    .panel-note,
+    .hint,
+    .status-line {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .api-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: #fff4e1;
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .api-badge.ready {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .api-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .api-form.collapsed {
+      display: none;
+    }
+
+    .api-actions,
+    .row-actions,
+    .output-actions,
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(20, 34, 24, 0.46);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-close {
+      width: 38px;
+      min-height: 38px;
+      padding: 0;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .advanced {
+      border: 1px dashed #c8d6c2;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: #fbfef9;
+    }
+
+    .advanced summary {
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .advanced-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 480px);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel,
+    .output-card {
+      min-width: 0;
+      padding: 20px;
+    }
+
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .step-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .form-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .url-box {
+      min-height: 138px;
+    }
+
+    .research-summary {
+      min-height: 180px;
+      background: #fcfff9;
+    }
+
+    .profile-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .profile-card {
+      width: 100%;
+      min-height: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .profile-card:hover {
+      border-color: #9ebc95;
+      background: #fbfff7;
+      transform: translateY(-1px);
+    }
+
+    .profile-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .profile-card h3 {
+      margin: 0 0 7px;
+      font-size: 16px;
+    }
+
+    .profile-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: rgba(255, 255, 255, 0.7);
+      color: #355232;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .selected-strip {
+      min-height: 42px;
+      border: 1px dashed #bbcfb3;
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      background: #fbfff7;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+
+
+    .ocr-panel {
+      border: 1px dashed #bbcfb3;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: #fbfff7;
+    }
+
+    .ocr-panel input[type="file"] {
+      padding: 9px;
+      background: #fff;
+    }
+
+    .ocr-preview {
+      min-height: 120px;
+      background: #fcfff9;
+    }
+
+    .output-text {
+      min-height: 620px;
+      font-size: 14px;
+      background: #101c15;
+      color: #edf6e8;
+      border-color: #284631;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .output-text::placeholder {
+      color: #aebca9;
+    }
+
+    .output-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .reference {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.84);
+      overflow: hidden;
+    }
+
+    .reference summary {
+      padding: 16px 18px;
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .reference-body {
+      border-top: 1px solid var(--line);
+      padding: 0 18px 18px;
+    }
+
+    .reference-body textarea {
+      min-height: 380px;
+      background: #fcfff9;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 20;
+      transform: translateX(-50%) translateY(18px);
+      border-radius: 999px;
+      padding: 11px 16px;
+      background: #132218;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 850;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .api-card {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 14px;
+      }
+
+      .hero-main,
+      .panel,
+      .output-card,
+      .api-card {
+        border-radius: 20px;
+        padding: 16px;
+      }
+
+      .hero h1 {
+        font-size: 34px;
+      }
+
+      .hero-main::after {
+        display: none;
+      }
+
+      .step-head,
+      .api-top,
+      .output-meta {
+        display: grid;
+      }
+
+      .two-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .output-text {
+        min-height: 460px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="hero-main">
+        <div class="hero-copy">
+          <span class="label-line">多网址调研 + 客户画像 + 命令词输出</span>
+          <h1 id="pageTitle">阿里国际站获客命令词生成器</h1>
+          <p>输入多个企业网址，先沉淀行业和客户画像，再生成能直接复制给 AI 的主图、详情页和关键词规划命令词。</p>
+          <div class="hero-actions">
+            <button class="primary" id="jumpResearchBtn">开始调研</button>
+            <button id="copyFinalTopBtn">复制结果</button>
+            <button id="clearResearchTopBtn">清空调研</button>
+            <button id="openApiBtn"><span class="api-badge" id="apiBadge">未配置</span> API 配置</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel" id="researchPanel">
+        <div class="step-head">
+          <div>
+            <h2>多网址调研</h2>
+            <p class="panel-note">一行一个网址。可输入官网、阿里店铺、产品页、品牌页，也可以把网页资料粘贴到补充资料里。</p>
+          </div>
+          <span class="step-chip">第一步</span>
+        </div>
+
+        <div class="form-stack">
+          <div>
+            <label for="urlInput">调研网址</label>
+            <textarea id="urlInput" class="url-box" placeholder="https://example.com&#10;https://example.en.alibaba.com&#10;https://example.com/products"></textarea>
+            <p class="hint" id="urlCounter">已输入 0 个网址</p>
+          </div>
+          <div>
+            <label for="storeLinkInput">店铺链接</label>
+            <input id="storeLinkInput" placeholder="粘贴阿里巴巴国际站店铺链接，会写入最终命令词">
+          </div>
+          <div>
+            <label for="sourceNotes">补充资料</label>
+            <textarea id="sourceNotes" rows="7" placeholder="可粘贴公司介绍、主营产品、优势、证书、交期、目标客户、店铺链接等。网址抓取失败时，这里会成为主要依据。"></textarea>
+          </div>
+          <div class="ocr-panel">
+            <label for="ocrImageInput">图片资料识别（可选）</label>
+            <input id="ocrImageInput" type="file" accept="image/*" multiple>
+            <p class="hint">当阿里页面触发验证码或云端抓取不到内容时，可上传产品页截图、店铺截图、产品图、询盘截图。系统会用 OCR 识别文字，并自动补充到“补充资料”。</p>
+            <div class="row-actions">
+              <button type="button" id="runOcrBtn">OCR识别图片</button>
+              <button type="button" id="clearOcrBtn">清空OCR结果</button>
+            </div>
+            <textarea id="ocrResultPreview" class="ocr-preview" rows="5" placeholder="图片OCR识别结果会显示在这里，并可一键作为补充资料参与调研。"></textarea>
+          </div>
+          <div class="two-cols">
+            <div>
+              <label for="categoryInput">类目或行业</label>
+              <input id="categoryInput" placeholder="例如：运动头盔、包装袋、户外电源">
+            </div>
+            <div>
+              <label for="cooperationInput">补充合作模式</label>
+              <input id="cooperationInput" placeholder="可手动补充，例如：独家代理、联合开发、贴牌代工">
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="primary" id="runResearchBtn">生成调研与画像</button>
+            <button id="clearResearchBtn">清空调研</button>
+          </div>
+          <p class="status-line" id="researchStatus">等待输入网址或补充资料。</p>
+        </div>
+
+        <div class="form-stack" style="margin-top:18px;">
+          <div>
+            <label for="researchSummary">已识别信息摘要</label>
+            <textarea id="researchSummary" class="research-summary" placeholder="调研结果会显示在这里。你也可以手动修正后再生成最终命令词。"></textarea>
+          </div>
+          <div>
+            <label for="scrapedTextPreview">网页文字抓取预览</label>
+            <textarea id="scrapedTextPreview" rows="9" placeholder="每个网址抓取到的页面标题、描述和正文摘要会显示在这里，方便确认调研不是只看网址。"></textarea>
+          </div>
+          <div>
+            <label>行业合作模式</label>
+            <div class="selected-strip" id="selectedCooperations">尚未选择合作模式。</div>
+            <div class="profile-list" id="cooperationList"></div>
+          </div>
+          <div>
+            <label>中高端客户画像</label>
+            <div class="selected-strip" id="selectedProfiles">尚未选择画像。</div>
+            <div class="profile-list" id="profileList"></div>
+          </div>
+          <div>
+            <label for="extraProfileInput">额外画像或生成要求</label>
+            <textarea id="extraProfileInput" rows="5" placeholder="例如：重点面向欧洲中高端品牌方，强调认证、交期、售后和低沟通成本。"></textarea>
+          </div>
+          <div class="profile-actions">
+            <button class="primary" id="generatePromptBtn">生成完整命令词</button>
+            <button id="clearProfilesBtn">取消选择</button>
+          </div>
+        </div>
+
+        <details class="reference">
+          <summary>展开参考案例话术</summary>
+          <div class="reference-body">
+            <p class="hint">这是原始参考案例。默认收起，便于用户需要时对照结构。</p>
+            <textarea id="referenceCase" readonly></textarea>
+            <div class="row-actions" style="margin-top:10px;">
+              <button id="copyReferenceBtn">复制参考案例</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="output-card">
+        <div class="step-head">
+          <div>
+            <h2>最终命令词</h2>
+            <p class="panel-note">选择画像后生成。结果会保留参考案例的业务结构，并替换成目标公司的信息。</p>
+          </div>
+          <span class="step-chip">第二步</span>
+        </div>
+        <div class="output-meta">
+          <span id="outputMeta">等待生成</span>
+          <div class="output-actions">
+            <button class="primary" id="copyFinalBtn">复制结果</button>
+            <button id="clearOutputBtn">清空内容</button>
+          </div>
+        </div>
+        <textarea id="finalOutput" class="output-text" placeholder="最终可复制命令词会出现在这里。"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal hidden" id="apiModal">
+    <aside class="api-card" aria-labelledby="apiTitle">
+      <div class="api-top">
+        <div>
+          <h2 id="apiTitle">API 配置</h2>
+          <p id="apiHint">选择模型厂商，输入密钥后保存。下次打开会自动读取。</p>
+        </div>
+        <button class="modal-close" id="closeApiBtn" aria-label="关闭">×</button>
+      </div>
+
+      <form class="api-form" id="apiForm" autocomplete="off">
+        <div>
+          <label for="providerSelect">模型厂商</label>
+          <select id="providerSelect">
+            <option value="deepseek">DeepSeek</option>
+            <option value="openai">GPT / OpenAI</option>
+            <option value="gemini">Gemini</option>
+            <option value="volcengine">火山引擎</option>
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+        <div>
+          <label for="apiKeyInput">API Key</label>
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="粘贴对应厂商的密钥">
+        </div>
+        <details class="advanced" open>
+          <summary>高级设置</summary>
+          <div class="advanced-grid">
+            <div>
+              <label for="modelInput">模型名或 Endpoint ID</label>
+              <input id="modelInput" placeholder="自动填入默认模型">
+            </div>
+            <div>
+              <label for="endpointInput">接口地址</label>
+              <input id="endpointInput" placeholder="自动匹配默认接口">
+            </div>
+          </div>
+        </details>
+        <div class="api-actions">
+          <button type="button" class="primary" id="saveApiBtn">保存配置</button>
+          <button type="button" id="testApiBtn">测试连接</button>
+          <button type="button" class="danger" id="clearApiBtn">清除配置</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">已完成</div>
+
+  <script>
+    const apiDefaults = {
+      deepseek: {
+        label: "DeepSeek",
+        endpoint: "https://api.deepseek.com/chat/completions",
+        model: "deepseek-chat",
+        type: "openaiCompatible"
+      },
+      openai: {
+        label: "GPT / OpenAI",
+        endpoint: "https://api.openai.com/v1/chat/completions",
+        model: "gpt-4o-mini",
+        type: "openaiCompatible"
+      },
+      gemini: {
+        label: "Gemini",
+        endpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+        model: "gemini-3.1-flash-lite",
+        type: "gemini"
+      },
+      volcengine: {
+        label: "火山引擎",
+        endpoint: "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+        model: "请填入方舟 Endpoint ID 或模型名",
+        type: "openaiCompatible"
+      },
+      custom: {
+        label: "自定义",
+        endpoint: "",
+        model: "",
+        type: "openaiCompatible"
+      }
+    };
+
+    const storageKey = "b2b.promptTool.api.v1";
+    const researchKey = "b2b.promptTool.draft.v1";
+    const profileState = {
+      profiles: [],
+      selected: new Set()
+    };
+    const cooperationState = {
+      modes: [],
+      selected: new Set()
+    };
+
+    const els = {
+      apiBadge: document.querySelector("#apiBadge"),
+      apiHint: document.querySelector("#apiHint"),
+      apiModal: document.querySelector("#apiModal"),
+      apiForm: document.querySelector("#apiForm"),
+      providerSelect: document.querySelector("#providerSelect"),
+      apiKeyInput: document.querySelector("#apiKeyInput"),
+      modelInput: document.querySelector("#modelInput"),
+      endpointInput: document.querySelector("#endpointInput"),
+      urlInput: document.querySelector("#urlInput"),
+      urlCounter: document.querySelector("#urlCounter"),
+      storeLinkInput: document.querySelector("#storeLinkInput"),
+      sourceNotes: document.querySelector("#sourceNotes"),
+      ocrImageInput: document.querySelector("#ocrImageInput"),
+      ocrResultPreview: document.querySelector("#ocrResultPreview"),
+      categoryInput: document.querySelector("#categoryInput"),
+      cooperationInput: document.querySelector("#cooperationInput"),
+      researchStatus: document.querySelector("#researchStatus"),
+      researchSummary: document.querySelector("#researchSummary"),
+      scrapedTextPreview: document.querySelector("#scrapedTextPreview"),
+      cooperationList: document.querySelector("#cooperationList"),
+      selectedCooperations: document.querySelector("#selectedCooperations"),
+      profileList: document.querySelector("#profileList"),
+      selectedProfiles: document.querySelector("#selectedProfiles"),
+      extraProfileInput: document.querySelector("#extraProfileInput"),
+      finalOutput: document.querySelector("#finalOutput"),
+      outputMeta: document.querySelector("#outputMeta"),
+      referenceCase: document.querySelector("#referenceCase"),
+      toast: document.querySelector("#toast")
+    };
+
+    const referenceCaseText = `我们是东莞市XXX运动用品有限公司，我们是头盔制造的源头工厂，提供头盔的定制服务。我们主营的产品是中高端骑行头盔、滑雪头盔、E-bike helmet，这个是我们阿里巴巴国际站的店铺：
+
+我们的核心优势是：
+1. 15年头盔行业研发定制经验，有一站式深度定制服务能力，支持来图、来样定制，可以100%复现客户的定制想法（材质、尺寸、颜色、厚度、带灯带蓝牙带摄像头等功能）
+2. 愿意为客户免费开模（需要通过资质认证）（核心卖点），开模后支持区域（国家）独家销售。且有100+款独立开发的专属私人模具，可供选择。
+3. 支持添加mips系统（核心卖点）
+4. 7天出样，最快30天出大货
+5. 品质保障，有自己的测试测试实验室，保证测试标准及输出检测报告
+6. 产品有任何问题，支持免费重做。
+7. 15年顾问式服务服务团队，5分钟内响应，快速理解客户的需求，沟通无优
+8. 客户好评如潮（品质、安全性、定制及售后服务等）
+
+我们的核心客户为：
+1. 中高端运动、护具品牌方（两种合作模式，私模轻定制于开模深度定制）
+
+我现在要在阿里巴巴国际站上获客，基于我的优势和以上的需求，输出主图的内容规划（6张）+详情页内容规划+关键词覆盖建议，需要涵盖两种合作模式，“私模轻定制”与“开模深度定制”，需要做到清晰直观，让买家在最短的时间里理解我的优势并被我吸引，给我发询盘。
+
+主图第一张，产品集合（可从我店铺抓取）+支持定制的文案（OEM/ODM）
+主图第二张，两种合作模式的简要阐述
+剩下3-5张表达我的产品+供应链服务优势
+第六张强引导客户给我发询盘`;
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function readApiStore() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        return {
+          provider: saved.provider || "deepseek",
+          configs: saved.configs || {}
+        };
+      } catch (error) {
+        return { provider: "deepseek", configs: {} };
+      }
+    }
+
+    function writeApiStore(store) {
+      localStorage.setItem(storageKey, JSON.stringify(store));
+    }
+
+    function currentProviderConfig() {
+      const store = readApiStore();
+      const provider = els.providerSelect.value || store.provider || "deepseek";
+      const defaults = apiDefaults[provider] || apiDefaults.deepseek;
+      const saved = store.configs[provider] || {};
+      return {
+        provider,
+        label: defaults.label,
+        type: defaults.type,
+        endpoint: els.endpointInput.value.trim() || saved.endpoint || defaults.endpoint,
+        model: els.modelInput.value.trim() || saved.model || defaults.model,
+        apiKey: els.apiKeyInput.value.trim() || saved.apiKey || ""
+      };
+    }
+
+    function isConfigured() {
+      const config = currentProviderConfig();
+      return Boolean(config.provider && config.endpoint && config.model && config.apiKey && !config.model.includes("请填入"));
+    }
+
+    function maskKey(key) {
+      if (!key) return "";
+      if (key.length <= 10) return `${key.slice(0, 3)}****`;
+      return `${key.slice(0, 4)}****${key.slice(-4)}`;
+    }
+
+    function hydrateProvider(provider, preferSaved = true) {
+      const store = readApiStore();
+      const defaults = apiDefaults[provider] || apiDefaults.deepseek;
+      const saved = preferSaved ? (store.configs[provider] || {}) : {};
+      els.providerSelect.value = provider;
+      els.apiKeyInput.value = saved.apiKey || "";
+      els.modelInput.value = saved.model || defaults.model;
+      els.endpointInput.value = saved.endpoint || defaults.endpoint;
+      updateApiState();
+    }
+
+    function updateApiState(forceOpen = false) {
+      const config = currentProviderConfig();
+      const ready = isConfigured();
+      els.apiBadge.textContent = ready ? "已配置" : "未配置";
+      els.apiBadge.classList.toggle("ready", ready);
+      els.apiHint.textContent = ready
+        ? `${config.label} 已记住：${config.model}，密钥 ${maskKey(config.apiKey)}`
+        : "选择模型厂商并输入密钥。保存后下次自动恢复。";
+      els.apiForm.classList.toggle("collapsed", false);
+    }
+
+    function openApiModal() {
+      updateApiState(true);
+      els.apiModal.classList.remove("hidden");
+      window.setTimeout(() => els.apiKeyInput.focus(), 0);
+    }
+
+    function closeApiModal() {
+      els.apiModal.classList.add("hidden");
+      updateApiState(false);
+    }
+
+    function saveApiConfig() {
+      const config = currentProviderConfig();
+      if (!config.apiKey) {
+        showToast("请先输入 API Key");
+        return;
+      }
+      if (!config.endpoint || !config.model) {
+        showToast("请填写接口地址和模型名");
+        return;
+      }
+      if (config.model.includes("请填入")) {
+        showToast("请填写火山引擎模型或 Endpoint ID");
+        return;
+      }
+      const store = readApiStore();
+      store.provider = config.provider;
+      store.configs[config.provider] = {
+        apiKey: config.apiKey,
+        model: config.model,
+        endpoint: config.endpoint
+      };
+      writeApiStore(store);
+      updateApiState(false);
+      closeApiModal();
+      showToast("配置已保存，下次会自动读取");
+    }
+
+    function clearApiConfig() {
+      const store = readApiStore();
+      delete store.configs[els.providerSelect.value];
+      writeApiStore(store);
+      hydrateProvider(els.providerSelect.value, false);
+      updateApiState(true);
+      showToast("当前厂商配置已清除");
+    }
+
+    function getUrls() {
+      return els.urlInput.value
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`));
+    }
+
+    function updateUrlCounter() {
+      const count = getUrls().length;
+      els.urlCounter.textContent = `已输入 ${count} 个网址`;
+    }
+
+    function readerUrlCandidates(targetUrl) {
+      const trimmed = targetUrl.trim();
+      if (!trimmed) return [];
+      const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      const withoutProtocol = normalized.replace(/^https?:\/\//i, "");
+      return [
+        `https://r.jina.ai/http://${withoutProtocol}`,
+        `https://r.jina.ai/http://${normalized}`,
+        normalized
+      ];
+    }
+
+    async function fetchWithTimeout(url, timeout = 16000) {
+      const controller = new AbortController();
+      const id = window.setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`读取失败 ${response.status}`);
+        return await response.text();
+      } finally {
+        window.clearTimeout(id);
+      }
+    }
+
+    function normalizeWhitespace(text) {
+      return String(text || "")
+        .replace(/\r/g, "\n")
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function extractReadableText(rawText, sourceUrl) {
+      const raw = String(rawText || "");
+      const looksHtml = /<\/?[a-z][\s\S]*>/i.test(raw);
+      if (!looksHtml) {
+        return normalizeWhitespace(raw)
+          .split("\n")
+          .filter((line) => !/^(javascript|cookie|privacy policy|terms of use)$/i.test(line.trim()))
+          .join("\n")
+          .slice(0, 12000);
+      }
+
+      try {
+        const doc = new DOMParser().parseFromString(raw, "text/html");
+        doc.querySelectorAll("script,style,noscript,svg,canvas,iframe,nav,header,footer,form,button").forEach((node) => node.remove());
+        const title = normalizeWhitespace(doc.querySelector("title")?.textContent || "");
+        const description = normalizeWhitespace(doc.querySelector('meta[name="description"]')?.getAttribute("content") || "");
+        const headings = Array.from(doc.querySelectorAll("h1,h2,h3"))
+          .map((node) => normalizeWhitespace(node.textContent))
+          .filter(Boolean)
+          .slice(0, 20);
+        const body = normalizeWhitespace(doc.body?.innerText || doc.documentElement?.textContent || "");
+        const lines = body
+          .split("\n")
+          .map((line) => normalizeWhitespace(line))
+          .filter((line) => line.length > 1)
+          .filter((line, index, arr) => arr.indexOf(line) === index)
+          .filter((line) => !/^(home|about us|contact us|privacy policy|terms|all rights reserved|copyright)$/i.test(line));
+        return normalizeWhitespace([
+          `来源：${sourceUrl}`,
+          title ? `页面标题：${title}` : "",
+          description ? `页面描述：${description}` : "",
+          headings.length ? `页面标题层级：${headings.join(" / ")}` : "",
+          "正文：",
+          lines.join("\n")
+        ].filter(Boolean).join("\n")).slice(0, 12000);
+      } catch (error) {
+        return normalizeWhitespace(raw.replace(/<[^>]+>/g, " ")).slice(0, 12000);
+      }
+    }
+
+    function buildScrapedPreview(results) {
+      return results.map((item, index) => {
+        return `【网址 ${index + 1}】${item.url}
+状态：${item.ok ? `成功，来源 ${item.source}` : "失败"}
+${item.text}`;
+      }).join("\n\n------------------------------\n\n");
+    }
+
+    async function collectWebsiteResearch(urls) {
+      if (!urls.length) return [];
+      els.researchStatus.textContent = `正在通过云端浏览器抓取 ${urls.length} 个网址...`;
+      try {
+        const response = await fetch("/api/research-urls", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ urls })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || `云端抓取接口返回 ${response.status}`);
+        }
+        return (data.results || []).map((item, index) => ({
+          url: item.url || urls[index],
+          ok: Boolean(item.ok),
+          source: item.ok ? "Render Playwright 全页抓取" : "",
+          text: item.ok ? item.text : `抓取失败：${item.message || "未知错误"}`
+        }));
+      } catch (error) {
+        return urls.map((url) => ({
+          url,
+          ok: false,
+          source: "",
+          text: `抓取失败：${error.message}`
+        }));
+      }
+    }
+
+    function openAiBody(messages, temperature) {
+      return {
+        model: currentProviderConfig().model,
+        messages,
+        temperature
+      };
+    }
+
+    function geminiBody(messages, temperature) {
+      const prompt = messages.map((message) => `${message.role === "system" ? "系统要求" : "用户输入"}：\n${message.content}`).join("\n\n");
+      return {
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: prompt }]
+          }
+        ],
+        generationConfig: {
+          temperature
+        }
+      };
+    }
+
+    async function requestAi(messages, temperature = 0.35) {
+      const config = currentProviderConfig();
+      if (!isConfigured()) {
+        updateApiState(true);
+        throw new Error("请先完成 API 配置");
+      }
+
+      if (config.type === "gemini") {
+        const endpoint = config.endpoint.includes("{model}")
+          ? config.endpoint.replace("{model}", encodeURIComponent(config.model))
+          : config.endpoint;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": config.apiKey
+          },
+          body: JSON.stringify(geminiBody(messages, temperature))
+        });
+        if (!response.ok) throw new Error(`Gemini 返回 ${response.status}`);
+        const data = await response.json();
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        return parts.map((part) => part.text || "").join("").trim();
+      }
+
+      const response = await fetch(config.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${config.apiKey}`
+        },
+        body: JSON.stringify(openAiBody(messages, temperature))
+      });
+      if (!response.ok) throw new Error(`${config.label} 返回 ${response.status}`);
+      const data = await response.json();
+      return (data.choices?.[0]?.message?.content || "").trim();
+    }
+
+    async function testApiConnection() {
+      try {
+        els.researchStatus.textContent = "正在测试 API 连接...";
+        const text = await requestAi([
+          { role: "system", content: "你只回复四个字：连接正常" },
+          { role: "user", content: "测试" }
+        ], 0);
+        els.researchStatus.textContent = text ? `测试成功：${text}` : "测试成功。";
+        showToast("连接成功");
+      } catch (error) {
+        els.researchStatus.textContent = `测试失败：${error.message}`;
+        showToast("连接失败");
+      }
+    }
+
+    function extractJsonBlock(text) {
+      const trimmed = text.trim();
+      const fenced = trimmed.match(/```json\s*([\s\S]*?)```/i) || trimmed.match(/```\s*([\s\S]*?)```/);
+      const raw = fenced ? fenced[1] : trimmed;
+      const start = raw.indexOf("{");
+      const end = raw.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("AI 未返回可解析 JSON");
+      return JSON.parse(raw.slice(start, end + 1));
+    }
+
+    function buildResearchPrompt(webResults) {
+      const websites = webResults.map((item, index) => {
+        return `【网址 ${index + 1}】${item.url}\n状态：${item.ok ? "成功" : "失败"}\n内容：\n${item.text}`;
+      }).join("\n\n");
+      return `请基于以下多网址抓取到的页面文字，生成阿里国际站获客工具所需的企业信息摘要、行业合作模式和中高端客户画像。
+
+要求：
+1. 必须优先使用“网页调研资料”中的页面标题、描述、正文信息，不要只根据网址或类目猜测。
+2. 如果网页文字里没有证据，不确定的信息写“待补充”。
+3. summary 要写成可供用户复核的结构化中文摘要，必须包含：公司/品牌、主营产品、行业类目、核心优势、认证/能力/服务、目标市场、证据来源。
+4. 输出 JSON，不要输出 Markdown。
+5. 客户画像需要面向中高端买家，生成 4-6 个，覆盖不同采购类型。
+6. 合作模式需要根据类目行业和跨境 B2B 真实成交方式生成 4-6 个，不要默认只有 OEM/ODM。
+7. 每个画像包含 title、focus、sellingPoint、keywords。
+8. 每个合作模式包含 title、fit、value、keywords。
+
+JSON 结构：
+{
+  "summary": "公司、产品、优势、行业类目、目标市场的结构化中文摘要",
+  "companyName": "公司名或待补充",
+  "category": "类目或行业",
+  "mainProducts": ["产品1", "产品2"],
+  "advantages": ["优势1", "优势2"],
+  "cooperationModes": [
+    {
+      "title": "合作模式名称",
+      "fit": "适合的买家类型或采购场景",
+      "value": "这个模式能给买家的核心价值",
+      "keywords": ["关键词1", "关键词2"]
+    }
+  ],
+  "profiles": [
+    {
+      "title": "客户画像名称",
+      "focus": "采购关注点",
+      "sellingPoint": "最能打动他的优势表达",
+      "keywords": ["关键词1", "关键词2"]
+    }
+  ]
+}
+
+用户填写的类目或行业：${els.categoryInput.value.trim() || "待补充"}
+用户填写的店铺链接：${els.storeLinkInput.value.trim() || "无"}
+用户补充的合作模式：${els.cooperationInput.value.trim() || "无"}
+用户补充资料：
+${els.sourceNotes.value.trim() || "无"}
+
+网页调研资料：
+${websites || "无网址内容"}`;
+    }
+
+    function renderProfiles(profiles) {
+      profileState.profiles = Array.isArray(profiles) ? profiles : [];
+      profileState.selected = new Set();
+      els.profileList.innerHTML = "";
+      if (!profileState.profiles.length) {
+        els.profileList.innerHTML = '<div class="selected-strip">暂无画像。请先生成调研，或在额外画像中手动填写。</div>';
+        renderSelectedProfiles();
+        return;
+      }
+      profileState.profiles.forEach((profile, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "profile-card";
+        card.dataset.index = String(index);
+        card.innerHTML = `
+          <h3>${escapeHtml(profile.title || `客户画像 ${index + 1}`)}</h3>
+          <p><b>关注点：</b>${escapeHtml(profile.focus || "待补充")}</p>
+          <p><b>打动点：</b>${escapeHtml(profile.sellingPoint || "待补充")}</p>
+          <div class="profile-meta">${(profile.keywords || []).slice(0, 5).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
+        `;
+        card.addEventListener("click", () => toggleProfile(index));
+        els.profileList.appendChild(card);
+      });
+      renderSelectedProfiles();
+    }
+
+    function renderCooperationModes(modes) {
+      cooperationState.modes = Array.isArray(modes) ? modes : [];
+      cooperationState.selected = new Set();
+      els.cooperationList.innerHTML = "";
+      if (!cooperationState.modes.length) {
+        els.cooperationList.innerHTML = '<div class="selected-strip">暂无合作模式。请先生成调研，或在补充合作模式中手动填写。</div>';
+        renderSelectedCooperations();
+        return;
+      }
+      cooperationState.modes.forEach((mode, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "profile-card";
+        card.dataset.index = String(index);
+        card.innerHTML = `
+          <h3>${escapeHtml(mode.title || `合作模式 ${index + 1}`)}</h3>
+          <p><b>适合：</b>${escapeHtml(mode.fit || "待补充")}</p>
+          <p><b>价值：</b>${escapeHtml(mode.value || "待补充")}</p>
+          <div class="profile-meta">${(mode.keywords || []).slice(0, 5).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
+        `;
+        card.addEventListener("click", () => toggleCooperation(index));
+        els.cooperationList.appendChild(card);
+      });
+      renderSelectedCooperations();
+    }
+
+    function toggleProfile(index) {
+      if (profileState.selected.has(index)) {
+        profileState.selected.delete(index);
+      } else {
+        profileState.selected.add(index);
+      }
+      renderSelectedProfiles();
+    }
+
+    function toggleCooperation(index) {
+      if (cooperationState.selected.has(index)) {
+        cooperationState.selected.delete(index);
+      } else {
+        cooperationState.selected.add(index);
+      }
+      renderSelectedCooperations();
+    }
+
+    function renderSelectedProfiles() {
+      els.profileList.querySelectorAll(".profile-card").forEach((card) => {
+        card.classList.toggle("selected", profileState.selected.has(Number(card.dataset.index)));
+      });
+      const selected = selectedProfileTexts();
+      els.selectedProfiles.textContent = selected.length ? `已选择：${selected.map((item) => item.title).join("、")}` : "尚未选择画像。";
+    }
+
+    function renderSelectedCooperations() {
+      els.cooperationList.querySelectorAll(".profile-card").forEach((card) => {
+        card.classList.toggle("selected", cooperationState.selected.has(Number(card.dataset.index)));
+      });
+      const selected = selectedCooperationTexts();
+      const custom = els.cooperationInput.value.trim();
+      const names = selected.map((item) => item.title);
+      if (custom) names.push(custom);
+      els.selectedCooperations.textContent = names.length ? `已选择：${names.join("、")}` : "尚未选择合作模式。";
+    }
+
+    function selectedProfileTexts() {
+      return Array.from(profileState.selected)
+        .map((index) => profileState.profiles[index])
+        .filter(Boolean);
+    }
+
+    function selectedCooperationTexts() {
+      return Array.from(cooperationState.selected)
+        .map((index) => cooperationState.modes[index])
+        .filter(Boolean);
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+
+    function selectedOcrFiles() {
+      return Array.from(els.ocrImageInput?.files || []).filter((file) => file.type.startsWith("image/"));
+    }
+
+    function appendOcrToSourceNotes(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      const block = `【图片OCR补充资料】\n${clean}`;
+      const current = els.sourceNotes.value.trim();
+      els.sourceNotes.value = current ? `${current}\n\n${block}` : block;
+      saveDraft();
+    }
+
+    async function runOcrImages() {
+      const files = selectedOcrFiles();
+      if (!files.length) {
+        showToast("请先选择图片");
+        return;
+      }
+
+      try {
+        els.researchStatus.textContent = `正在OCR识别 ${files.length} 张图片...`;
+        const formData = new FormData();
+        files.forEach((file) => formData.append("images", file, file.name));
+
+        const response = await fetch("/api/ocr-images", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || `OCR接口返回 ${response.status}`);
+        }
+
+        const text = (data.results || []).map((item, index) => {
+          return `【图片 ${index + 1}】${item.filename || "未命名图片"}\n状态：${item.ok ? "成功" : "失败"}\n${item.text || item.message || ""}`;
+        }).join("\n\n------------------------------\n\n");
+
+        els.ocrResultPreview.value = text;
+        appendOcrToSourceNotes(text);
+        els.researchStatus.textContent = "图片OCR识别完成，结果已补充到补充资料。";
+        showToast("OCR识别完成");
+      } catch (error) {
+        els.researchStatus.textContent = `OCR识别失败：${error.message}`;
+        showToast("OCR识别失败");
+      }
+    }
+
+    function clearOcrResult() {
+      if (els.ocrImageInput) els.ocrImageInput.value = "";
+      if (els.ocrResultPreview) els.ocrResultPreview.value = "";
+      saveDraft();
+      showToast("OCR结果已清空");
+    }
+
+    async function runResearch() {
+      const urls = getUrls();
+      const notes = els.sourceNotes.value.trim();
+      if (!urls.length && !notes) {
+        showToast("请输入网址或补充资料");
+        return;
+      }
+      try {
+        els.researchStatus.textContent = "正在准备调研资料...";
+        const webResults = urls.length ? await collectWebsiteResearch(urls) : [];
+        const failedCount = webResults.filter((item) => !item.ok).length;
+        els.scrapedTextPreview.value = webResults.length ? buildScrapedPreview(webResults) : "未输入网址，本次仅使用补充资料进行调研。";
+        els.researchStatus.textContent = "正在生成信息摘要和客户画像...";
+        const content = await requestAi([
+          { role: "system", content: "你是阿里巴巴国际站运营顾问，擅长从企业资料中提炼获客卖点、客户画像和 B2B 询盘转化表达。必须严格输出 JSON。" },
+          { role: "user", content: buildResearchPrompt(webResults) }
+        ], 0.25);
+        const parsed = extractJsonBlock(content);
+        els.researchSummary.value = parsed.summary || "";
+        if (parsed.category && !els.categoryInput.value.trim()) els.categoryInput.value = parsed.category;
+        renderCooperationModes(parsed.cooperationModes || []);
+        renderProfiles(parsed.profiles || []);
+        els.researchStatus.textContent = failedCount
+          ? `调研完成，${failedCount} 个网址读取失败，已结合可用资料生成。`
+          : "调研完成，请选择客户画像。";
+        saveDraft();
+      } catch (error) {
+        els.researchStatus.textContent = `调研失败：${error.message}`;
+        showToast("调研失败");
+      }
+    }
+
+    function buildFinalPromptRequest() {
+      const selected = selectedProfileTexts();
+      const selectedCooperations = selectedCooperationTexts();
+      const customCooperation = els.cooperationInput.value.trim();
+      return `请基于以下企业调研摘要、行业合作模式、客户画像和参考案例，生成一段“可直接复制给另一个 AI 使用”的中文命令词。
+
+输出要求：
+1. 你输出的必须是“命令词正文”，不是主图内容规划、详情页内容规划或关键词建议的具体答案。
+2. 命令词的格式必须贴近参考案例：先写“我们是...”，再写“我们的核心优势是...”，再写“我们的核心客户为...”，最后写“我现在要在阿里巴巴国际站上获客...请输出...”
+3. 命令词中要把公司、产品、优势、客户画像、合作模式替换成调研到的新公司信息。
+4. 命令词中要明确要求下游 AI 输出：主图内容规划（6张）+ 详情页内容规划 + 关键词覆盖建议。
+5. 命令词中不要提前生成具体的 6 张主图内容、详情页内容、关键词列表，只提出任务要求和约束。
+6. 合作模式只能使用“已选合作模式”和“用户补充合作模式”，不要默认 OEM/ODM，也不要擅自改成私模轻定制或开模深度定制。
+7. 所有不确定信息写“待补充”，不要编造证书、年限、产能、客户评价。
+8. 命令词中必须包含店铺链接字段。
+9. 命令词最后一行必须是：输出excel表格放我桌面上
+
+企业调研摘要：
+${els.researchSummary.value.trim() || "待补充"}
+
+类目或行业：
+${els.categoryInput.value.trim() || "待补充"}
+
+店铺链接：
+${els.storeLinkInput.value.trim() || "待补充"}
+
+已选合作模式：
+${selectedCooperations.length ? selectedCooperations.map((item, index) => `${index + 1}. ${item.title}\n适合：${item.fit}\n价值：${item.value}\n关键词：${(item.keywords || []).join("、")}`).join("\n\n") : "待补充"}
+
+用户补充合作模式：
+${customCooperation || "无"}
+
+已选客户画像：
+${selected.length ? selected.map((item, index) => `${index + 1}. ${item.title}\n关注点：${item.focus}\n打动点：${item.sellingPoint}\n关键词：${(item.keywords || []).join("、")}`).join("\n\n") : "待补充"}
+
+额外画像或生成要求：
+${els.extraProfileInput.value.trim() || "无"}
+
+参考结构：
+${referenceCaseText}`;
+    }
+
+    function ensureExcelDesktopLine(text) {
+      const line = "输出excel表格放我桌面上";
+      const cleaned = text.trim();
+      if (!cleaned) return line;
+      return cleaned.includes(line) ? cleaned : `${cleaned}\n\n${line}`;
+    }
+
+    async function generateFinalPrompt() {
+      if (!els.researchSummary.value.trim() && !els.sourceNotes.value.trim()) {
+        showToast("请先生成或填写调研摘要");
+        return;
+      }
+      try {
+        els.outputMeta.textContent = "正在生成最终命令词...";
+        els.finalOutput.value = "";
+        const text = await requestAi([
+          { role: "system", content: "你是阿里国际站高转化文案策划专家。你的任务是把企业信息整理成可直接复制的 AI 命令词，语言清晰、业务导向强、不编造事实。" },
+          { role: "user", content: buildFinalPromptRequest() }
+        ], 0.35);
+        const finalText = ensureExcelDesktopLine(text);
+        els.finalOutput.value = finalText;
+        els.outputMeta.textContent = `已生成，约 ${finalText.length} 字`;
+        saveDraft();
+        showToast("命令词已生成");
+      } catch (error) {
+        els.outputMeta.textContent = `生成失败：${error.message}`;
+        showToast("生成失败");
+      }
+    }
+
+    async function copyText(value, label) {
+      const text = value.trim();
+      if (!text) {
+        showToast("没有可复制内容");
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      showToast(label || "已复制");
+    }
+
+    function clearResearch() {
+      els.urlInput.value = "";
+      els.storeLinkInput.value = "";
+      els.sourceNotes.value = "";
+      if (els.ocrImageInput) els.ocrImageInput.value = "";
+      if (els.ocrResultPreview) els.ocrResultPreview.value = "";
+      els.categoryInput.value = "";
+      els.cooperationInput.value = "";
+      els.researchSummary.value = "";
+      els.scrapedTextPreview.value = "";
+      els.extraProfileInput.value = "";
+      renderCooperationModes([]);
+      renderProfiles([]);
+      updateUrlCounter();
+      saveDraft();
+      els.researchStatus.textContent = "已清空调研内容。";
+    }
+
+    function clearOutput() {
+      els.finalOutput.value = "";
+      els.outputMeta.textContent = "等待生成";
+      saveDraft();
+    }
+
+    function saveDraft() {
+      const draft = {
+        urls: els.urlInput.value,
+        storeLink: els.storeLinkInput.value,
+        notes: els.sourceNotes.value,
+        ocrText: els.ocrResultPreview?.value || "",
+        category: els.categoryInput.value,
+        cooperation: els.cooperationInput.value,
+        summary: els.researchSummary.value,
+        scrapedText: els.scrapedTextPreview.value,
+        extraProfile: els.extraProfileInput.value,
+        output: els.finalOutput.value,
+        cooperationModes: cooperationState.modes,
+        selectedCooperations: Array.from(cooperationState.selected),
+        profiles: profileState.profiles,
+        selected: Array.from(profileState.selected)
+      };
+      localStorage.setItem(researchKey, JSON.stringify(draft));
+    }
+
+    function loadDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem(researchKey) || "{}");
+        els.urlInput.value = draft.urls || "";
+        els.storeLinkInput.value = draft.storeLink || "";
+        els.sourceNotes.value = draft.notes || "";
+        if (els.ocrResultPreview) els.ocrResultPreview.value = draft.ocrText || "";
+        els.categoryInput.value = draft.category || "";
+        els.cooperationInput.value = draft.cooperation === "OEM / ODM" ? "" : (draft.cooperation || "");
+        els.researchSummary.value = draft.summary || "";
+        els.scrapedTextPreview.value = draft.scrapedText || "";
+        els.extraProfileInput.value = draft.extraProfile || "";
+        els.finalOutput.value = draft.output || "";
+        els.outputMeta.textContent = draft.output ? `已恢复，约 ${draft.output.length} 字` : "等待生成";
+        renderCooperationModes(draft.cooperationModes || []);
+        cooperationState.selected = new Set(draft.selectedCooperations || []);
+        renderSelectedCooperations();
+        renderProfiles(draft.profiles || []);
+        profileState.selected = new Set(draft.selected || []);
+        renderSelectedProfiles();
+      } catch (error) {
+        renderCooperationModes([]);
+        renderProfiles([]);
+      }
+      updateUrlCounter();
+    }
+
+    function bindEvents() {
+      document.querySelector("#saveApiBtn").addEventListener("click", saveApiConfig);
+      document.querySelector("#testApiBtn").addEventListener("click", testApiConnection);
+      document.querySelector("#openApiBtn").addEventListener("click", openApiModal);
+      document.querySelector("#closeApiBtn").addEventListener("click", closeApiModal);
+      document.querySelector("#clearApiBtn").addEventListener("click", clearApiConfig);
+      document.querySelector("#runResearchBtn").addEventListener("click", runResearch);
+      document.querySelector("#generatePromptBtn").addEventListener("click", generateFinalPrompt);
+      document.querySelector("#clearResearchBtn").addEventListener("click", clearResearch);
+      document.querySelector("#runOcrBtn")?.addEventListener("click", runOcrImages);
+      document.querySelector("#clearOcrBtn")?.addEventListener("click", clearOcrResult);
+      document.querySelector("#clearOutputBtn").addEventListener("click", clearOutput);
+      document.querySelector("#clearResearchTopBtn").addEventListener("click", clearResearch);
+      document.querySelector("#clearProfilesBtn").addEventListener("click", () => {
+        profileState.selected = new Set();
+        cooperationState.selected = new Set();
+        renderSelectedProfiles();
+        renderSelectedCooperations();
+        saveDraft();
+      });
+      document.querySelector("#copyFinalBtn").addEventListener("click", () => copyText(els.finalOutput.value, "结果已复制"));
+      document.querySelector("#copyFinalTopBtn").addEventListener("click", () => copyText(els.finalOutput.value, "结果已复制"));
+      document.querySelector("#copyReferenceBtn").addEventListener("click", () => copyText(els.referenceCase.value, "案例已复制"));
+      document.querySelector("#jumpResearchBtn").addEventListener("click", () => {
+        document.querySelector("#researchPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      els.providerSelect.addEventListener("change", () => {
+        const store = readApiStore();
+        store.provider = els.providerSelect.value;
+        writeApiStore(store);
+        hydrateProvider(els.providerSelect.value);
+        updateApiState(true);
+      });
+      [els.apiKeyInput, els.modelInput, els.endpointInput].forEach((input) => input.addEventListener("input", () => updateApiState(true)));
+      els.apiModal.addEventListener("click", (event) => {
+        if (event.target === els.apiModal) closeApiModal();
+      });
+      [els.urlInput, els.storeLinkInput, els.sourceNotes, els.ocrResultPreview, els.categoryInput, els.cooperationInput, els.researchSummary, els.scrapedTextPreview, els.extraProfileInput, els.finalOutput].filter(Boolean).forEach((input) => {
+        input.addEventListener("input", () => {
+          if (input === els.urlInput) updateUrlCounter();
+          if (input === els.cooperationInput) renderSelectedCooperations();
+          saveDraft();
+        });
+      });
+    }
+
+    function init() {
+      els.referenceCase.value = referenceCaseText;
+      const store = readApiStore();
+      hydrateProvider(store.provider || "deepseek");
+      updateApiState(false);
+      loadDraft();
+      bindEvents();
+    }
+
+    init();
+  </script>
+</body>
+</html>

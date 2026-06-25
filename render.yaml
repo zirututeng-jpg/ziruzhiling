@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: intl-prompt-generator
+    env: docker
+    plan: starter
+    healthCheckPath: /health
